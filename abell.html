@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora da Lei de Coulomb</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #7209b7;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --card-border: rgba(255, 255, 255, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(76, 201, 240, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 1100px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--success);
+        }
+
+        .card-title i {
+            font-size: 1.8rem;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--success);
+        }
+
+        .input-with-unit {
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .input-with-unit:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.3);
+        }
+
+        input {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            background: transparent;
+            color: var(--light);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .unit {
+            padding: 0 20px;
+            background: rgba(67, 97, 238, 0.2);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        button {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            padding: 16px 25px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            margin-top: 10px;
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+            display: none;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .force-type {
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .attractive {
+            background: linear-gradient(90deg, var(--success), #2ec4b6);
+        }
+
+        .repulsive {
+            background: linear-gradient(90deg, var(--danger), #e71d36);
+        }
+
+        .neutral {
+            background: linear-gradient(90deg, var(--warning), #ff9e00);
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .result-item {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            transition: transform 0.3s ease;
+        }
+
+        .result-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+            color: var(--success);
+        }
+
+        .force-visualization-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .force-visualization-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .force-visualization {
+            position: relative;
+            height: 250px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            overflow: hidden;
+        }
+
+        .charge {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            position: relative;
+            z-index: 2;
+            transition: all 0.5s ease;
+        }
+
+        .positive {
+            background: linear-gradient(135deg, var(--danger), #e71d36);
+        }
+
+        .negative {
+            background: linear-gradient(135deg, var(--primary), #3a0ca3);
+        }
+
+        .neutral-charge {
+            background: linear-gradient(135deg, var(--warning), #ff9e00);
+        }
+
+        .distance-line {
+            position: absolute;
+            top: 50%;
+            left: 120px;
+            right: 120px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-50%);
+        }
+
+        .distance-label {
+            position: absolute;
+            top: 60%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .force-arrows {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 50px;
+            transform: translateY(-50%);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 120px;
+        }
+
+        .force-arrow {
+            width: 0;
+            height: 0;
+            border-style: solid;
+            transition: all 0.5s ease;
+        }
+
+        .arrow-left {
+            border-width: 15px 25px 15px 0;
+            border-color: transparent var(--danger) transparent transparent;
+        }
+
+        .arrow-right {
+            border-width: 15px 0 15px 25px;
+            border-color: transparent transparent transparent var(--primary);
+        }
+
+        .force-connector {
+            position: absolute;
+            top: 50%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--danger), var(--primary));
+            transform: translateY(-50%);
+            z-index: 1;
+            transition: all 0.5s ease;
+            left: 145px;
+            right: 145px;
+        }
+
+        .force-connector.repulsive {
+            background: linear-gradient(90deg, var(--primary), var(--danger));
+        }
+
+        .force-connector.neutral {
+            background: transparent;
+        }
+
+        .field-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .field-line {
+            position: absolute;
+            height: 2px;
+            background: rgba(76, 201, 240, 0.5);
+            transform-origin: left center;
+        }
+
+        .chart-container {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            height: 250px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 25px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .error-message {
+            color: var(--danger);
+            margin-top: 8px;
+            font-size: 0.9rem;
+            display: none;
+            padding-left: 10px;
+        }
+
+        .force-explanation {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .force-magnitude-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .force-magnitude-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--warning), var(--danger));
+            border-radius: 10px;
+            transition: width 0.8s ease;
+            width: 0%;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+
+        .info-box {
+            background: rgba(67, 97, 238, 0.1);
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .formula {
+            text-align: center;
+            font-size: 1.4rem;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .detailed-analysis {
+            margin-top: 30px;
+            padding: 25px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .analysis-item {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .analysis-title {
+            font-weight: bold;
+            color: var(--success);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Calculadora Lei de Coulomb</h1>
+        </header>
+
+        <div class="main-grid">
+            <div class="card">
+                <h2 class="card-title"> Parâmetros das Cargas</h2>
+                
+                <div class="formula">
+                    F = k · |q₁·q₂| / d²
+                </div>
+                
+                <div class="input-group">
+                    <label for="charge1">Carga Elétrica 1 (q₁)</label>
+                    <div class="input-with-unit">
+                        <input type="number" id="charge1" placeholder="Ex: 1e-6" step="any">
+                        <div class="unit">C</div>
+                    </div>
+                    <div class="error-message" id="error-charge1">Valor inválido para carga 1</div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="charge2">Carga Elétrica 2 (q₂)</label>
+                    <div class="input-with-unit">
+                        <input type="number" id="charge2" placeholder="Ex: -2e-6" step="any">
+                        <div class="unit">C</div>
+                    </div>
+                    <div class="error-message" id="error-charge2">Valor inválido para carga 2</div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="distance">Distância entre as Cargas</label>
+                    <div class="input-with-unit">
+                        <input type="number" id="distance" placeholder="Ex: 0.1" min="0.0001" step="0.001">
+                        <div class="unit">m</div>
+                    </div>
+                    <div class="error-message" id="error-distance">A distância deve ser maior que zero</div>
+                </div>
+                
+                <div class="info-box">
+                    <strong>Dica:</strong> Use notação científica (ex: 2.5e-9 para 2.5×10⁻⁹ C)
+                </div>
+                
+                <button id="calculate-btn">
+                     Calcular Força
+                </button>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Visualização das Forças</h2>
+                
+                <div class="force-visualization" id="force-visualization">
+                    <div class="charge positive" id="visual-charge1">+</div>
+                    <div class="charge negative" id="visual-charge2">-</div>
+                    
+                    <div class="distance-line"></div>
+                    <div class="distance-label" id="distance-label">0.00 m</div>
+                    
+                    <div class="force-arrows">
+                        <div class="force-arrow arrow-left" id="force-arrow-left"></div>
+                        <div class="force-arrow arrow-right" id="force-arrow-right"></div>
+                    </div>
+                    
+                    <div class="force-connector" id="force-connector"></div>
+                    
+                    <div class="field-lines" id="field-lines"></div>
+                </div>
+                
+                <div class="force-explanation">
+                    <h4>Interpretação Visual:</h4>
+                    <p id="force-explanation-text">
+                        As setas indicam a direção e sentido das forças. 
+                        Cargas com sinais opostos se atraem (setas voltadas uma para a outra), 
+                        cargas com sinais iguais se repelem (setas voltadas para fora).
+                    </p>
+                    
+                    <div class="force-magnitude-bar">
+                        <div class="force-magnitude-fill" id="force-magnitude-bar"></div>
+                    </div>
+                    <p id="force-strength-text">Intensidade da força: Aguardando cálculo...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-card" id="result-card">
+            <div class="result-header">
+                <h2>Resultados do Cálculo</h2>
+                <div class="force-type" id="force-type">
+                     Aguardando...
+                </div>
+            </div>
+
+            <div class="result-grid">
+                <div class="result-item">
+                    <div>Carga 1 (q₁)</div>
+                    <div class="result-value" id="result-q1">0 C</div>
+                    <div id="force-on-q1">Força em q₁: 0 N</div>
+                </div>
+                <div class="result-item">
+                    <div>Carga 2 (q₂)</div>
+                    <div class="result-value" id="result-q2">0 C</div>
+                    <div id="force-on-q2">Força em q₂: 0 N</div>
+                </div>
+                <div class="result-item">
+                    <div>Distância (d)</div>
+                    <div class="result-value" id="result-distance">0 m</div>
+                    <div>Terceira Lei: F₁₂ = -F₂₁</div>
+                </div>
+                <div class="result-item">
+                    <div>Força Resultante</div>
+                    <div class="result-value" id="result-force">0 N</div>
+                    <div id="force-direction">Direção: ---</div>
+                </div>
+            </div>
+
+            <div class="force-visualization-container">
+                <div>
+                    <h3>Variação da Força com a Distância</h3>
+                    <div class="chart-container">
+                        <canvas id="forceChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3>Análise Detalhada</h3>
+                    <div class="detailed-analysis">
+                        <p id="detailed-explanation">
+                            A Lei de Coulomb descreve a força entre duas cargas elétricas pontuais. 
+                            A força é proporcional ao produto das cargas e inversamente proporcional 
+                            ao quadrado da distância entre elas.
+                        </p>
+                        
+                        <div class="analysis-grid">
+                            <div class="analysis-item">
+                                <div class="analysis-title">Constante de Coulomb</div>
+                                <div>k = 9 × 10⁹ N·m²/C²</div>
+                            </div>
+                            <div class="analysis-item">
+                                <div class="analysis-title">Tipo de Interação</div>
+                                <div id="interaction-type">---</div>
+                            </div>
+                            <div class="analysis-item">
+                                <div class="analysis-title">Relação com Distância</div>
+                                <div id="distance-relation">---</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Constante de Coulomb
+        const k = 8.9875517873681764e9;
+
+        // Elementos DOM
+        const charge1Input = document.getElementById('charge1');
+        const charge2Input = document.getElementById('charge2');
+        const distanceInput = document.getElementById('distance');
+        const calculateBtn = document.getElementById('calculate-btn');
+        const resultCard = document.getElementById('result-card');
+        const resultQ1 = document.getElementById('result-q1');
+        const resultQ2 = document.getElementById('result-q2');
+        const resultDistance = document.getElementById('result-distance');
+        const resultForce = document.getElementById('result-force');
+        const forceType = document.getElementById('force-type');
+        const visualCharge1 = document.getElementById('visual-charge1');
+        const visualCharge2 = document.getElementById('visual-charge2');
+        const distanceLabel = document.getElementById('distance-label');
+        const forceOnQ1 = document.getElementById('force-on-q1');
+        const forceOnQ2 = document.getElementById('force-on-q2');
+        const forceDirection = document.getElementById('force-direction');
+        const forceExplanationText = document.getElementById('force-explanation-text');
+        const detailedExplanation = document.getElementById('detailed-explanation');
+        const forceMagnitudeBar = document.getElementById('force-magnitude-bar');
+        const forceStrengthText = document.getElementById('force-strength-text');
+        const interactionType = document.getElementById('interaction-type');
+        const distanceRelation = document.getElementById('distance-relation');
+
+        // Elementos de visualização de força
+        const forceArrowLeft = document.getElementById('force-arrow-left');
+        const forceArrowRight = document.getElementById('force-arrow-right');
+        const forceConnector = document.getElementById('force-connector');
+        const fieldLines = document.getElementById('field-lines');
+
+        // Elementos de erro
+        const errorCharge1 = document.getElementById('error-charge1');
+        const errorCharge2 = document.getElementById('error-charge2');
+        const errorDistance = document.getElementById('error-distance');
+
+        // Gráfico
+        let forceChart = null;
+
+        // Função para calcular a força de Coulomb
+        function calcularForcaCoulomb(q1, q2, distancia) {
+            if (distancia === 0) return Infinity;
+            return k * Math.abs(q1 * q2) / (distancia ** 2);
+        }
+
+        // Função para validar entrada
+        function validarEntrada() {
+            let valido = true;
+            
+            // Resetar mensagens de erro
+            errorCharge1.style.display = 'none';
+            errorCharge2.style.display = 'none';
+            errorDistance.style.display = 'none';
+            
+            // Validar carga 1
+            const q1 = parseFloat(charge1Input.value);
+            if (isNaN(q1)) {
+                errorCharge1.style.display = 'block';
+                valido = false;
+            }
+            
+            // Validar carga 2
+            const q2 = parseFloat(charge2Input.value);
+            if (isNaN(q2)) {
+                errorCharge2.style.display = 'block';
+                valido = false;
+            }
+            
+            // Validar distância
+            const distancia = parseFloat(distanceInput.value);
+            if (isNaN(distancia) || distancia <= 0) {
+                errorDistance.style.display = 'block';
+                valido = false;
+            }
+            
+            return valido ? { q1, q2, distancia } : null;
+        }
+
+        // Função para atualizar a visualização das forças
+        function atualizarVisualizacaoForcas(q1, q2, distancia, forca) {
+            // Atualizar sinais das cargas
+            visualCharge1.textContent = q1 >= 0 ? '+' : '−';
+            visualCharge2.textContent = q2 >= 0 ? '+' : '−';
+            
+            // Atualizar cores baseadas no sinal
+            visualCharge1.className = `charge ${q1 >= 0 ? 'positive' : 'negative'}`;
+            visualCharge2.className = `charge ${q2 >= 0 ? 'positive' : 'negative'}`;
+            
+            // Atualizar label de distância
+            distanceLabel.textContent = `${distancia.toFixed(2)} m`;
+            
+            // Determinar se é atração ou repulsão
+            const atracao = q1 * q2 < 0;
+            const repulsao = q1 * q2 > 0;
+            const neutro = q1 === 0 || q2 === 0;
+            
+            // Atualizar setas de força baseado no tipo de interação
+            if (neutro) {
+                // Força nula - sem setas
+                forceArrowLeft.style.display = 'none';
+                forceArrowRight.style.display = 'none';
+                forceConnector.className = 'force-connector neutral';
+                
+                // Atualizar cores das cargas para neutro
+                if (q1 === 0) visualCharge1.className = 'charge neutral-charge';
+                if (q2 === 0) visualCharge2.className = 'charge neutral-charge';
+                
+                forceExplanationText.innerHTML = `
+                    <strong>Força Nula:</strong> Pelo menos uma das cargas é zero, 
+                    portanto não há força eletrostática entre elas.
+                `;
+            } else if (atracao) {
+                // Forças de atração - setas apontam uma para a outra
+                forceArrowLeft.style.display = 'block';
+                forceArrowRight.style.display = 'block';
+                
+                // Setas voltadas para o centro (uma de frente para a outra)
+                forceArrowLeft.style.borderColor = 'transparent var(--danger) transparent transparent';
+                forceArrowRight.style.borderColor = 'transparent transparent transparent var(--primary)';
+                forceArrowLeft.style.transform = 'translateX(0)';
+                forceArrowRight.style.transform = 'translateX(0)';
+                
+                forceConnector.className = 'force-connector';
+                forceConnector.style.left = '145px';
+                forceConnector.style.right = '145px';
+                
+                forceExplanationText.innerHTML = `
+                    <strong>Força Atrativa:</strong> As cargas têm sinais opostos 
+                    (${q1 >= 0 ? '+' : '−'} e ${q2 >= 0 ? '+' : '−'}) e se atraem. 
+                    As setas apontam uma em direção à outra.
+                `;
+            } else {
+                // Forças de repulsão - setas apontam para fora
+                forceArrowLeft.style.display = 'block';
+                forceArrowRight.style.display = 'block';
+                
+                // Setas voltadas para fora (de costas uma para a outra)
+                forceArrowLeft.style.borderColor = 'transparent var(--primary) transparent transparent';
+                forceArrowRight.style.borderColor = 'transparent transparent transparent var(--danger)';
+                forceArrowLeft.style.transform = 'translateX(-20px)';
+                forceArrowRight.style.transform = 'translateX(20px)';
+                
+                forceConnector.className = 'force-connector repulsive';
+                forceConnector.style.left = '120px';
+                forceConnector.style.right = '120px';
+                
+                forceExplanationText.innerHTML = `
+                    <strong>Força Repulsiva:</strong> As cargas têm o mesmo sinal 
+                    (${q1 >= 0 ? '+' : '−'} e ${q2 >= 0 ? '+' : '−'}) e se repelem. 
+                    As setas apontam para fora, afastando-se uma da outra.
+                `;
+            }
+            
+            // Atualizar intensidade visual da força
+            const maxForca = 100; // Valor máximo para referência visual
+            const percentualForca = Math.min(100, (forca / maxForca) * 100);
+            forceMagnitudeBar.style.width = `${percentualForca}%`;
+            
+            // Atualizar texto de intensidade
+            if (forca > 10) {
+                forceStrengthText.innerHTML = `<strong>Intensidade da força: MUITO ALTA</strong> (${forca.toExponential(2)} N)`;
+                forceMagnitudeBar.style.background = 'linear-gradient(90deg, var(--success), var(--danger))';
+            } else if (forca > 1) {
+                forceStrengthText.innerHTML = `<strong>Intensidade da força: ALTA</strong> (${forca.toExponential(2)} N)`;
+                forceMagnitudeBar.style.background = 'linear-gradient(90deg, var(--success), var(--warning))';
+            } else if (forca > 0.01) {
+                forceStrengthText.innerHTML = `<strong>Intensidade da força: MODERADA</strong> (${forca.toExponential(2)} N)`;
+                forceMagnitudeBar.style.background = 'linear-gradient(90deg, var(--success), var(--success))';
+            } else {
+                forceStrengthText.innerHTML = `<strong>Intensidade da força: BAIXA</strong> (${forca.toExponential(2)} N)`;
+                forceMagnitudeBar.style.background = 'linear-gradient(90deg, #2ec4b6, var(--success))';
+            }
+            
+            // Gerar linhas de campo elétrico
+            gerarLinhasCampo(q1, q2, atracao, repulsao, neutro);
+        }
+
+        // Função para gerar linhas de campo elétrico
+        function gerarLinhasCampo(q1, q2, atracao, repulsao, neutro) {
+            // Limpar linhas existentes
+            fieldLines.innerHTML = '';
+            
+            if (neutro) return;
+            
+            // Número de linhas de campo
+            const numLinhas = atracao ? 10 : 16;
+            
+            for (let i = 0; i < numLinhas; i++) {
+                const line = document.createElement('div');
+                line.className = 'field-line';
+                
+                if (atracao) {
+                    // Campo entre cargas opostas - linhas da positiva para a negativa
+                    const angle = (i / numLinhas) * Math.PI;
+                    line.style.left = '50%';
+                    line.style.top = '50%';
+                    line.style.width = '40%';
+                    line.style.transform = `rotate(${angle}rad)`;
+                } else {
+                    // Campo entre cargas iguais - linhas saindo das cargas
+                    if (i < numLinhas / 2) {
+                        // Linhas da carga 1
+                        const angle = (i / (numLinhas/2)) * Math.PI - Math.PI/2;
+                        line.style.left = '120px';
+                        line.style.top = '50%';
+                        line.style.width = '30%';
+                        line.style.transform = `rotate(${angle}rad)`;
+                    } else {
+                        // Linhas da carga 2
+                        const angle = ((i - numLinhas/2) / (numLinhas/2)) * Math.PI - Math.PI/2;
+                        line.style.right = '120px';
+                        line.style.top = '50%';
+                        line.style.width = '30%';
+                        line.style.transform = `rotate(${Math.PI - angle}rad)`;
+                    }
+                }
+                
+                fieldLines.appendChild(line);
+            }
+        }
+
+        // Função para criar/atualizar o gráfico
+        function atualizarGrafico(q1, q2, distanciaAtual, forcaAtual) {
+            const ctx = document.getElementById('forceChart').getContext('2d');
+            
+            // Gerar dados para o gráfico
+            const distancias = [];
+            const forcas = [];
+            const distanciaMax = Math.max(distanciaAtual * 3, 1.0);
+            
+            for (let d = 0.01; d <= distanciaMax; d += distanciaMax / 50) {
+                distancias.push(d);
+                forcas.push(calcularForcaCoulomb(q1, q2, d));
+            }
+            
+            // Destruir gráfico anterior se existir
+            if (forceChart) {
+                forceChart.destroy();
+            }
+            
+            // Criar novo gráfico
+            forceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: distancias,
+                    datasets: [{
+                        label: 'Força (N)',
+                        data: forcas,
+                        borderColor: '#4cc9f0',
+                        backgroundColor: 'rgba(76, 201, 240, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#4361ee',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Distância (m)',
+                                color: '#4cc9f0',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            },
+                            type: 'linear',
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#ffffff'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Força (N)',
+                                color: '#4cc9f0',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            },
+                            type: 'logarithmic',
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#ffffff'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff',
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#4cc9f0',
+                            bodyColor: '#ffffff',
+                            callbacks: {
+                                label: function(context) {
+                                    return `Força: ${context.parsed.y.toExponential(2)} N`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Função principal de cálculo
+        function calcular() {
+            const dados = validarEntrada();
+            if (!dados) return;
+            
+            const { q1, q2, distancia } = dados;
+            const forca = calcularForcaCoulomb(q1, q2, distancia);
+            
+            // Atualizar resultados
+            resultQ1.textContent = `${q1.toExponential(2)} C`;
+            resultQ2.textContent = `${q2.toExponential(2)} C`;
+            resultDistance.textContent = `${distancia} m`;
+            resultForce.textContent = `${forca.toExponential(2)} N`;
+            
+            // Determinar tipo de força
+            let tipoForca, tipoIcon, tipoClasse;
+            if (q1 === 0 || q2 === 0) {
+                tipoForca = 'FORÇA NULA';
+                tipoIcon = '⚪';
+                tipoClasse = 'neutral';
+                interactionType.textContent = 'Sem interação (carga zero)';
+                distanceRelation.textContent = 'Não se aplica';
+            } else if (q1 * q2 < 0) {
+                tipoForca = 'ATRATIVA';
+                tipoIcon = '🔵';
+                tipoClasse = 'attractive';
+                interactionType.textContent = 'Atração entre cargas opostas';
+                distanceRelation.textContent = 'Força ∝ 1/d² (inverso do quadrado)';
+            } else {
+                tipoForca = 'REPULSIVA';
+                tipoIcon = '🔴';
+                tipoClasse = 'repulsive';
+                interactionType.textContent = 'Repulsão entre cargas iguais';
+                distanceRelation.textContent = 'Força ∝ 1/d² (inverso do quadrado)';
+            }
+            
+            forceType.innerHTML = `${tipoIcon} ${tipoForca}`;
+            forceType.className = `force-type ${tipoClasse} pulse`;
+            
+            // Atualizar forças individuais
+            forceOnQ1.textContent = `Força em q₁: ${forca.toExponential(2)} N`;
+            forceOnQ2.textContent = `Força em q₂: ${forca.toExponential(2)} N`;
+            
+            // Atualizar direção
+            if (tipoForca === 'FORÇA NULA') {
+                forceDirection.textContent = `Direção: Indefinida (força zero)`;
+            } else if (tipoForca === 'ATRATIVA') {
+                forceDirection.textContent = `Direção: Ao longo da linha que une as cargas (atração)`;
+            } else {
+                forceDirection.textContent = `Direção: Ao longo da linha que une as cargas (repulsão)`;
+            }
+            
+            // Atualizar visualização
+            atualizarVisualizacaoForcas(q1, q2, distancia, forca);
+            
+            // Atualizar gráfico
+            atualizarGrafico(q1, q2, distancia, forca);
+            
+            // Atualizar explicação detalhada
+            if (tipoForca === 'FORÇA NULA') {
+                detailedExplanation.innerHTML = `
+                    <strong>Força Nula Detectada:</strong> Quando pelo menos uma das cargas é zero, 
+                    não há interação eletrostática entre elas. A Lei de Coulomb prevê força zero 
+                    nessa situação, independentemente da distância.
+                `;
+            } else if (tipoForca === 'ATRATIVA') {
+                detailedExplanation.innerHTML = `
+                    <strong>Interação Atrativa:</strong> Cargas com sinais opostos se atraem. 
+                    A força tem intensidade de <strong>${forca.toExponential(2)} N</strong>, 
+                    direção ao longo da linha que une as cargas, e sentido de cada carga em direção à outra.
+                    Esta é a base do funcionamento de muitos fenômenos naturais e dispositivos elétricos.
+                `;
+            } else {
+                detailedExplanation.innerHTML = `
+                    <strong>Interação Repulsiva:</strong> Cargas com o mesmo sinal se repelem. 
+                    A força tem intensidade de <strong>${forca.toExponential(2)} N</strong>, 
+                    direção ao longo da linha que une as cargas, e sentido de cada carga para longe da outra.
+                    Este princípio explica por que objetos com a mesma carga se afastam.
+                `;
+            }
+            
+            // Mostrar resultados
+            resultCard.style.display = 'block';
+            
+            // Rolar para os resultados
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Event Listeners
+        calculateBtn.addEventListener('click', calcular);
+
+        // Permitir calcular com Enter
+        [charge1Input, charge2Input, distanceInput].forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calcular();
+                }
+            });
+        });
+
+        // Exemplo de valores iniciais
+        window.addEventListener('load', function() {
+            charge1Input.value = '1e-6';
+            charge2Input.value = '-2e-6';
+            distanceInput.value = '0.1';
+            // Calcular automaticamente com valores iniciais
+            setTimeout(calcular, 1000);
+        });
+    </script>
+</body>
+</html>
